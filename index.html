@@ -164,7 +164,7 @@ header p { font-size: 0.85rem; opacity: 0.85; max-width: 640px; margin: 0 auto; 
               <th>Male Avg</th>
               <th>Gap ($)</th>
               <th>Gap (%)</th>
-              <th>N (F / M)</th>
+              <th>% Female</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -315,10 +315,8 @@ function computeGapData(varName) {
   }
 
   // Sort
-  results.sort((a, b) => {
-    if (typeof a.sortKey === 'number' && typeof b.sortKey === 'number') return a.sortKey - b.sortKey;
-    return String(a.sortKey).localeCompare(String(b.sortKey));
-  });
+  // Sort by highest male compensation first
+  results.sort((a, b) => b.mMean - a.mMean);
 
   // Overall
   const allF = data.filter(d => !d.male).map(d => d.totalComp);
@@ -444,7 +442,7 @@ function updateExplorer(varName) {
       '<td>$' + Math.round(d.mMean).toLocaleString() + '</td>' +
       '<td class="' + gapClass + '">' + (d.gap >= 0 ? '+' : '') + '$' + Math.round(d.gap).toLocaleString() + '</td>' +
       '<td class="' + gapClass + '">' + (d.gapPct >= 0 ? '+' : '') + d.gapPct.toFixed(1) + '%</td>' +
-      '<td>' + d.fN + ' / ' + d.mN + '</td>' +
+      '<td>' + ((d.fN / (d.fN + d.mN)) * 100).toFixed(0) + '%</td>' +
       '</tr>';
   }
   tbody.innerHTML = html;
