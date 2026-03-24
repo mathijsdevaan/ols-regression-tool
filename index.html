@@ -314,9 +314,13 @@ function computeGapData(varName) {
     });
   }
 
-  // Sort
-  // Sort by highest male compensation first
-  results.sort((a, b) => b.mMean - a.mMean);
+  // Sort: numeric/binned variables by sortKey ascending; others by highest male comp
+  const numericVars = ['age', 'seniority', 'perfEval'];
+  if (numericVars.includes(varName)) {
+    results.sort((a, b) => a.sortKey - b.sortKey);
+  } else {
+    results.sort((a, b) => b.mMean - a.mMean);
+  }
 
   // Overall
   const allF = data.filter(d => !d.male).map(d => d.totalComp);
